@@ -4,6 +4,22 @@ All notable changes to the Tycoon Tex C16 preservation project. Dates are DD-MM-
 
 ---
 
+## [1.3.1] 22-11-2026
+
+Handbook generator update, shared with the other C16 restorations. The game build is unchanged.
+
+### Added
+
+- `scripts/build_docs.mjs`: a Markdown image link to an `.m4a`, `.mp3`, `.ogg` or `.wav` file is embedded as
+  an audio player captioned with the link's text; `scripts/docs/handbook.css` styles it.
+
+### Fixed
+
+- `scripts/docs/handbook.html`: the page's content security policy now allows embedded media
+  (`media-src data:`), which it blocked through `default-src 'none'`.
+
+---
+
 ## [1.3.0] 23-10-2026
 
 Structure and documentation release that aligns this repository with my Dork's Dilemma, Xargon Wars and Xargon's Revenge restorations. The game build is unchanged (SHA-256 `09c9d0e3…5cffbcd`).
