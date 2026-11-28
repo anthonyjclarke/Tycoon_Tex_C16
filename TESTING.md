@@ -6,11 +6,11 @@
 python3 -m unittest discover -s test -p 'test_*.py' -v
 ```
 
-The tests need Python 3.9+ and cc65. They build in a temporary directory, so the normal output and preserved inputs are left alone. All eight pass at the 20 October 2026 checkpoint.
+The tests need Python 3.9+ and cc65, and build in a temporary directory so they leave the normal output and preserved inputs alone. All eight passed at the 20 October 2026 checkpoint.
 
 They check the complete PRG's known hash and header, every byte recorded in `OBJ`, the exact reserved-buffer omission, fresh-source precedence and fallbacks, terrain and font provenance, unchanged input hashes and historical syntax conversion. They also check that missing, ambiguous or recursive includes, malformed hex records and cyclic disk chains are rejected.
 
-The PRG baseline is a deliberate preservation check. If it fails after a code change I meant to make, the output no longer reproduces this source revision. Don't change the baseline until you've reviewed the byte differences.
+I use the PRG baseline to check that I'm still reproducing this source revision. An intentional code change can fail that check too. Review the byte differences before changing the baseline.
 
 ---
 
@@ -51,15 +51,15 @@ The script needs VICE with PNG screenshot support and a working graphical deskto
 
 The gameplay check stops just before the original menu `BIT JFIRE` test, sets the existing fire flag and resumes. It confirms the game reaches `LOOP` with `TITLE = 0` and `LIVES = 3`. The title and gameplay screenshots have been checked by eye.
 
-The reference check runs the packed running PRG at its `$100D` decompressor entry and captures memory the first time execution reaches `$1800`. The report lists the 41 memory differences and separates initialized object bytes from font bytes. One scoring operand differs from the source version. [Source and Validation](docs/SOURCE_AND_VALIDATION.md) explains the result. I don't expect full equality with the reference, so the test doesn't require it.
+The reference check runs the packed running PRG at its `$100D` decompressor entry and captures memory the first time execution reaches `$1800`. The report lists the 41 memory differences and separates initialised object bytes from font bytes. One scoring operand differs from the source version. [Source and Validation](docs/SOURCE_AND_VALIDATION.md) explains the result. I don't expect full equality with the reference, so the test doesn't require it.
 
 ---
 
 ## Verification Limits
 
-The automated checks show that the source assembles, that the object listing matches, that the title renders and that gameplay starts. They say nothing about host-key mapping, joystick compatibility, audible sound, scoring over a whole game, level transitions, a full play-through or real hardware. I haven't tested any of those yet.
+So far, the automated checks show that the source assembles, the object listing matches, the title renders and gameplay starts. I still need to test host-key mapping, joystick compatibility, audible sound, scoring over a whole game, level transitions, a full play-through and real hardware. The automated results don't establish any of those.
 
-The keyboard controls and menu behavior come from reading the source. When I add manual-test results, they should stay separate from the scripted evidence, with the machine model, emulator version, input method and game revision recorded.
+I've taken the keyboard controls and menu behaviour from the source. When I add manual-test results, I'll record them separately from the scripted evidence, with the machine model, emulator version, input method and game revision.
 
 ---
 
@@ -80,4 +80,4 @@ python3 scripts/verify_vice.py
 make probes
 ```
 
-Five observations cover source and reference scoring across 999, pressure borrowing, and the completion flag at and after a coarse-meter carry. The probe calls the original routines through a small workspace caller with interrupts disabled and decimal mode cleared, asserts the expected state and leaves the game instructions untouched. Reports and monitor logs go to `build/rule-probes/`, and the reviewed [included report](docs/verification/rule-probes.json) records this checkpoint. These probes are narrow. They don't turn the gameplay-entry check into a full play-through or a concurrency test.
+Five observations cover source and reference scoring across 999, pressure borrowing, and the completion flag at and after a coarse-meter carry. The probe calls the original routines through a small workspace caller with interrupts disabled and decimal mode cleared, asserts the expected state and leaves the game instructions untouched. Reports and monitor logs go to `build/rule-probes/`, and the reviewed [included report](docs/verification/rule-probes.json) records this checkpoint. These probes only exercise the selected arithmetic cases. I still need a full play-through and tests of concurrent foreground and interrupt work.

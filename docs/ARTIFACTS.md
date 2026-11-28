@@ -1,8 +1,8 @@
-# Artifact Catalogue
+# Artefact Catalogue
 
 ## Supplied Artwork
 
-The original files stay under `Original Artifacts/`, with their filenames unchanged so the collection can still be matched to the material I supplied.
+I keep the original files under `Original Artifacts/`, with their filenames unchanged so they can still be matched to the material I supplied.
 
 [Tycoon Tex – With Text](../Original%20Artifacts/Tycoon%20Tex%20-%20With%20Text.jpg) is the full artwork with the title. [Tycoon Tex – No Text](../Original%20Artifacts/Tycoon%20Tex%20-%20No%20Text.jpg) is the artwork variant without it. [Tycoon Tex Image](../Original%20Artifacts/Tycoon%20Tex%20Image.jpg) is a scan of the printed artwork and title.
 
@@ -10,7 +10,7 @@ The [Tycoon Tex Cassette Inlay](../Original%20Artifacts/Tycoon%20Tex%20Cassette%
 
 ![Tycoon Tex cassette inlay](../Original%20Artifacts/Tycoon%20Tex%20Cassette%20Inlay.jpg)
 
-I haven't inferred any authorship, publication date or reproduction history for the artwork variants from their filenames alone.
+The filenames alone don't tell me who made each artwork variant, when it was published or how it was reproduced. I've left those details unassigned.
 
 ---
 
@@ -38,7 +38,7 @@ The Tycoon Tex cassette inlay is on **page 5**, on the left of the scanned sheet
 
 ## Supplied Game and Screenshot
 
-[tycoon_tex.prg](../Original%20Artifacts/tycoon_tex.prg) is the running game I have. It is 8,662 bytes, loads at `$1001` and holds a BASIC `SYS 4109` stub followed by compressed data. The verification script runs it and compares the decompressed memory with the rebuilt source version. It's there for comparison and contributes no bytes to the rebuilt game.
+[tycoon_tex.prg](../Original%20Artifacts/tycoon_tex.prg) is the running game I have. It is 8,662 bytes, loads at `$1001` and holds a BASIC `SYS 4109` stub followed by compressed data. The verification script runs it and compares the decompressed memory with the rebuilt source version. I use it for comparison only; none of its bytes goes into the rebuilt game.
 
 [tycoon_tex_main.jpg](../Original%20Artifacts/tycoon_tex_main.jpg) is a gameplay screenshot I supplied. It's a visual reference, not a capture of the rebuilt project.
 
@@ -48,4 +48,4 @@ The Tycoon Tex cassette inlay is on **page 5**, on the left of the scanned sheet
 
 ## Preservation and Attribution
 
-The scans and images are kept exactly as I received them, and copyright stays with the respective holders. Including them records the collection. It doesn't give anyone a new licence to the artwork, articles or software. See [Rights and Preservation](../RIGHTS.md).
+I've kept the scans and images exactly as I received them, with copyright remaining with the respective holders. They're here to document the collection; including them doesn't grant a new licence to the artwork, articles or software. See [Rights and Preservation](../RIGHTS.md).

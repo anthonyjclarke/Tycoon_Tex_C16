@@ -27,7 +27,7 @@ The packed running PRG I have hashes to:
 87b99fcdbb0de146b2d373ec11ef7f759175544c37659e47aaa880d3693b253f
 ```
 
-The [build comparison](verification/build-comparison.json), [VICE report](verification/vice-verification.json) and [source manifest](verification/source-manifest.json) are the evidence for this checkpoint. The [tool checks](verification/tool-checks.json) record the build agreement and the independent disk extraction check. Every new build writes fresh reports to its output directory.
+I've kept the evidence for this checkpoint in the [build comparison](verification/build-comparison.json), [VICE report](verification/vice-verification.json) and [source manifest](verification/source-manifest.json). The [tool checks](verification/tool-checks.json) record the build agreement and the independent disk extraction check. Every new build writes fresh reports to its output directory.
 
 ---
 
@@ -61,7 +61,7 @@ The first three regions are workspace, not PRG payload. The main linker configur
 
 `SET#1-CHAR/ASSEM` assembles nine terrain blocks, taking the fresh disk first and older modules only where needed. All 2,048 bytes match the original `CHAR#1` hex listing. The complete font comes from the surviving 1,026-byte `FRAK.BIN` file, load header at `$3C00` included. Its 1,024 payload bytes differ from the running version's decompressed upper font at `$3FFF` only.
 
-`CHARS.BIN` is about the same size but a different graphics revision: 436 payload bytes differ from `FRAK.BIN`. I've kept it, but it isn't the font input. The earlier actor definitions in `SET#2-CHAR/ASSEM` and `CHAR#2` also differ from the game-ready font. They're kept and assembled for comparison, and they never overwrite `FRAK.BIN` in the playable output. The old `CHAR#2` listing differs from that final font at 106 of its 263 recorded addresses.
+`CHARS.BIN` is about the same size but a different graphics revision: 436 payload bytes differ from `FRAK.BIN`. I've kept it for reference, but use `FRAK.BIN` as the font input. The earlier actor definitions in `SET#2-CHAR/ASSEM` and `CHAR#2` also differ from the game-ready font. They're kept and assembled for comparison, and they never overwrite `FRAK.BIN` in the playable output. The old `CHAR#2` listing differs from that final font at 106 of its 263 recorded addresses.
 
 Every graphics dependency is either a surviving standalone asset or assembled source. The rebuild never copies executable or graphics bytes from `Original Artifacts/tycoon_tex.prg`.
 
@@ -83,19 +83,19 @@ There are 41 differences across the full memory comparison:
 | Output gap `$3BF3–$3BFF` | 13              |
 | Last font byte `$3FFF`   | 1               |
 
-The reserved buffer and output gap start with different contents. I've recorded the other differences as they are, without quietly patching the source or importing reference bytes. The result is a source-accurate reassembly alongside a closely related running version. It doesn't make the two identical, and it doesn't show that either one is the definitive retail master.
+The reserved buffer and output gap start with different contents. I've recorded the remaining differences as I found them and kept the source unchanged, without importing reference bytes. The reassembly matches the source, and the running version is closely related. I can't say that either is the definitive retail master.
 
 ---
 
 ## Emulator Evidence and Limits
 
-VICE renders the title and runs the normal game initialization and countdown. The verification script stops at the original `BIT JFIRE` menu test, sets the fire-input flag and resumes the existing code. The game reaches `LOOP` at `$2A24` with `TITLE = 0` and `LIVES = 3`. No instructions are patched, and the script never jumps straight into the game loop.
+VICE renders the title and runs the normal game initialisation and countdown. The verification script stops at the original `BIT JFIRE` menu test, sets the fire-input flag and resumes the existing code. The game reaches `LOOP` at `$2A24` with `TITLE = 0` and `LIVES = 3`. No instructions are patched, and the script never jumps straight into the game loop.
 
 ![Restored title screen](images/restored-title.png)
 
 ![Entry into gameplay](images/restored-gameplay.png)
 
-The screenshots have been checked by eye. The test shows that the game renders and starts gameplay from scripted input. I haven't verified manual keyboard mapping, joystick operation, sound, collisions, scoring over a full game, level transitions or a complete play-through, and I haven't tried it on a physical C16.
+I've checked the screenshots by eye. The test confirms that the game renders and starts gameplay from scripted input. I haven't verified manual keyboard mapping, joystick operation, sound, collisions, scoring over a full game, level transitions or a complete play-through, and I haven't tried it on a physical C16.
 
 ---
 

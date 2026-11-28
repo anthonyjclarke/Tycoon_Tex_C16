@@ -74,7 +74,7 @@ Each disk ZIP includes an `INDEX` listing the original Commodore directory next 
 
 ## In This Project
 
-The 1992 source in `Original Source Recovered/1992/` is the archive's `DISK6`, "Tycoon Tex C16". There's no copy of `DISK6.ZIP` itself in this project, so I compared file by file. The archive's `Disk 1-6/DISK6.ZIP` is 94,814 bytes with CRC-32 `adbf0f1f` and holds 96 files, all dated 7 October 1992. Each of those 96 matches a file in my 1992 folder by CRC-32 and size:
+The 1992 source in `Original Source Recovered/1992/` is the archive's `DISK6`, "Tycoon Tex C16". I don't have a copy of `DISK6.ZIP` itself in this project, so I compared the files individually. The archive's `Disk 1-6/DISK6.ZIP` is 94,814 bytes with CRC-32 `adbf0f1f` and holds 96 files, all dated 7 October 1992. Each of those 96 matches a file in my 1992 folder by CRC-32 and size:
 
 | Archive `DISK6.ZIP`                         | This project's 1992 folder  |
 | :------------------------------------------ | :-------------------------- |
@@ -85,23 +85,23 @@ The 1992 source in `Original Source Recovered/1992/` is the archive's `DISK6`, "
 
 The binaries are `CHARS`, `DB1`, `DB2`, `DOS52`, `EDITOR`, `FRAK`, `MEGASUPE` and `SUPERLOA`. [Source Inventory](SOURCE_INVENTORY.md) covers how the build uses them. Only the extension differs on the source exports: the archive's `OBJ.TXT` is my `OBJ.SEQ`, and so on. The archive's extracted `Disk 1-6/DISK6/` folder agrees with `DISK6.ZIP` on all 96 files, so this disk doesn't have the empty-file problem `DISK9` has.
 
-These files in this project aren't anywhere in the archive:
+I also have the following files here, none of which is in the archive:
 
 - **`ASMC64.PRG`, `BOOTALL.PRG` and `HYPRALOA.PRG`** in the 1992 folder. They're Commodore program files that go with the matching `.BAS` listings, and the archive only has the listings. `ASMC64.BAS` and `HYPRALOA.BAS` are each a `SYS` line followed by a hex dump of the program.
 - **`TycoonTex-C16.d64`** and its 2026 extraction. None of the 56 extracted `.seq` files matches an archive file, because the extraction keeps the disk's own bytes and the 1992 export was converted to PC text.
 - **`Original Artifacts/tycoon_tex.prg`**, the packed running game.
 
-The archive's `DISK1A`, "Tycoon Tex C64", is the C64 version and isn't in this project. It has 97 files. 28 of them are identical to `DISK6` files, and its `CDATHILS.TXT` is byte-identical to `DISK6`'s `CDATHIL6.TXT`. `DISK6` alone has `BACKUPVA`, `CDATHIL6`, `CDATPBRK`, `MEGASUPE.BIN` and `SUPERLOA.BIN`. `DISK1A` alone has `CDATHILS`, `FRAK2.BAS`, `FRAK2.BIN`, `HILOADC6.BIN`, `OCHR.TXT` and `POLLKEYS.BAS`.
+The archive also has `DISK1A`, "Tycoon Tex C64". That is the C64 version, which I haven't included in this project. It has 97 files. 28 of them are identical to `DISK6` files, and its `CDATHILS.TXT` is byte-identical to `DISK6`'s `CDATHIL6.TXT`. `DISK6` alone has `BACKUPVA`, `CDATHIL6`, `CDATPBRK`, `MEGASUPE.BIN` and `SUPERLOA.BIN`. `DISK1A` alone has `CDATHILS`, `FRAK2.BAS`, `FRAK2.BIN`, `HILOADC6.BIN`, `OCHR.TXT` and `POLLKEYS.BAS`.
 
 The archive has three posts on the game itself:
 
-| Post                               | Date         | What it holds                        |
-| :--------------------------------- | :----------- | :----------------------------------- |
-| [Tycoon Tex Artwork][ga-tt-art1]   | 26 May 2016  | The cover painting without its text  |
-| [Tycoon Tex (Artwork)][ga-tt-art2] | 8 June 2016  | Recreated cover artwork              |
-| [Tycoon Tex (C64 Port)][ga-tt-c64] | 13 June 2016 | Hokuto Force's C64 preview build     |
+| Post                               | Date         | What it holds                       |
+| :--------------------------------- | :----------- | :---------------------------------- |
+| [Tycoon Tex Artwork][ga-tt-art1]   | 26 May 2016  | The cover painting without its text |
+| [Tycoon Tex (Artwork)][ga-tt-art2] | 8 June 2016  | Recreated cover artwork             |
+| [Tycoon Tex (C64 Port)][ga-tt-c64] | 13 June 2016 | Hokuto Force's C64 preview build    |
 
-The two artwork images are not byte-identical to `Tycoon Tex - No Text.jpg` or `Tycoon Tex - With Text.jpg` in [Artifacts](ARTIFACTS.md). The C64 port post says Hokuto Force pieced the conversion together from the C64 source files I donated, and describes it as the C16 code and graphics with no hardware sprites and no sound.
+The two artwork images are not byte-identical to `Tycoon Tex - No Text.jpg` or `Tycoon Tex - With Text.jpg` in [Artefacts](ARTIFACTS.md). The C64 port post says Hokuto Force pieced the conversion together from the C64 source files I donated, and describes it as the C16 code and graphics with no hardware sprites and no sound.
 
 [ga-src]: https://www.gremlinarchive.com/index.php/2016/05/25/micro-projects-source-code/
 [ga-zip]: http://agremlinintheworks.co.uk/archive/wp-content/uploads/2016/05/Old-Development-Disks.zip

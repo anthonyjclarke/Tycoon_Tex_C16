@@ -2,9 +2,9 @@
 
 ## Source of Truth
 
-The [complete HTML documentation](TYCOON_TEX.html) pulls the repository's current Markdown guides, artifact catalogue, validation notes, code analysis, porting guide and generated reference into one reading copy. It embeds the images, styling, reader controls and Mermaid diagram renderer, so you can open it straight in a browser without an internet connection.
+I've collected the current Markdown guides, artefact catalogue, validation notes, code analysis, porting guide and generated reference in the [complete HTML documentation](TYCOON_TEX.html). The images, styling, reader controls and Mermaid diagram renderer are embedded, so you can open it straight in a browser without an internet connection.
 
-**Edit the Markdown sources, never the generated HTML.** The generator doesn't keep a second copy of the prose. Each chapter links to its source file, and links between included documents become internal navigation. Links to source code and other repository files still need the checkout next to the HTML.
+**Edit the Markdown sources, never the generated HTML.** I keep the prose in one place; the generator reads it from those files. Each chapter links to its source file, and links between included documents become internal navigation. Links to source code and other repository files still need the checkout next to the HTML.
 
 The document has a contents sidebar, chapter search, image enlargement and print support. Search filters documents by their full text.
 
@@ -65,7 +65,7 @@ If Node isn't on the normal executable path, pass its location to Make as `NODE`
 
 The presentation shell is in `scripts/docs/handbook.html`, `scripts/docs/handbook.css` and `scripts/docs/handbook.js`. Change those files for layout or reader controls, then regenerate. Raw HTML in Markdown is escaped, and remote image dependencies are rejected. Mermaid code fences stay in the generated HTML as diagram source and render in the browser with the embedded library. The text is readable with JavaScript disabled, but the interactive controls and diagram rendering need it.
 
-Generation is deterministic and has no build timestamp. The HTML's source revision is a SHA-256 digest of its input-file hashes, and a machine-readable `source-provenance` JSON block lists those hashes. This verifies the inputs of the documentation snapshot. It says nothing new about the game build or gameplay testing.
+Generation is deterministic and has no build timestamp. The HTML's source revision is a SHA-256 digest of its input-file hashes, and a machine-readable `source-provenance` JSON block lists those hashes. I use this to identify the inputs behind a documentation snapshot. It adds no evidence about the game build or gameplay testing.
 
 ---
 

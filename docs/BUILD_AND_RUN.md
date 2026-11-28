@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Python 3.9 or later and cc65 (`ca65`, `ld65`) are all you need to build. VICE (`xplus4`) is for running the game and the emulator checks. The Python build uses only the standard library.
+You can build with Python 3.9 or later and cc65 (`ca65`, `ld65`). Add VICE (`xplus4`) to run the game and the emulator checks. The Python build uses only the standard library.
 
 PlatformIO Core and VS Code are optional front ends. I've validated against PlatformIO Core 6.1.19, ca65/ld65 V2.18 and VICE 3.10. The PlatformIO native platform is pinned to `platformio/native@1.2.1`. It supplies the build framework, but the custom builder calls the 6502 assembler, not a host C/C++ compiler.
 
@@ -37,7 +37,7 @@ Terrain data is assembled on its own. The surviving `FRAK.BIN` provides the comp
 
 The runnable file is `tycoon-tex.prg`. The main assembly is generated as `tycoon.s` with its listing in `tycoon.lst`, and the linker produces `tycoon.labels`, `tycoon.map` and `tycoon.dbg`. `recovered-code.bin` holds the `$1800–$3BF2` region, including the reserved work buffer.
 
-`terrain.s` and `actors.s` are the independently assembled graphics sources. `recovery-manifest.json` records source selection, hashes, normalization, active dependencies and assets. `comparison.json` records the object-listing and character-listing checks. The `disk/` folder has generated, byte-preserving copies of the disk files.
+`terrain.s` and `actors.s` are the independently assembled graphics sources. `recovery-manifest.json` records source selection, hashes, normalisation, active dependencies and assets. `comparison.json` records the object-listing and character-listing checks. The `disk/` folder has generated, byte-preserving copies of the disk files.
 
 ---
 
@@ -50,9 +50,9 @@ pio run -e c16 -t upload
 pio run -e c16 -t clean
 ```
 
-Release and debug builds use the same pipeline and produce identical program bytes. Both generate the listing and debug symbols, since those make good preservation evidence. Outputs are in `build/platformio/c16/` and `build/platformio/c16_debug/`.
+Release and debug builds use the same pipeline and produce identical program bytes. I've kept the listing and debug symbols in both, because they're useful when checking the preservation build. Outputs are in `build/platformio/c16/` and `build/platformio/c16_debug/`.
 
-The upload target opens a PAL C16 with 16 KB RAM in VICE. It doesn't send anything to physical hardware. There's no source-level VS Code debug adapter, so debug with the VICE monitor and the generated labels and listings.
+The upload target launches VICE as a PAL C16 with 16 KB RAM; it doesn't upload to physical hardware. I haven't added a source-level VS Code debug adapter, so use the VICE monitor with the generated labels and listings.
 
 ### VS Code Tasks
 
@@ -78,7 +78,7 @@ The original I have is packed and has a BASIC `SYS 4109` stub. `--original` ente
 
 The original `KEY-SCAN` source gives `Z` / `X` for left / right, `;` / `/` for up / down, and Return for fire. `JO/KE SELECTION` maps `J` to joystick and `K` to keyboard on the title page. The menu sets lives, difficulty and sound, and picks play or demo. It starts on Play the Game, with joystick as the control mode.
 
-I took these mappings from the source. The automated test sets the original fire-input flag directly, so it never exercises host keyboard mapping, sound playback or a physical joystick. The cassette instructions on scrapbook page 5 show how the packaging described the controls at the time.
+I took these mappings from the source. The automated test sets the original fire-input flag directly, so I still need to check host keyboard mapping, sound playback and a physical joystick separately. The cassette instructions on scrapbook page 5 show how the packaging described the controls at the time.
 
 ---
 
@@ -86,4 +86,4 @@ I took these mappings from the source. The automated test sets the original fire
 
 `make clean` removes `build/` and `.pio/`, and leaves the original source, artwork and documentation alone. PlatformIO's clean only removes its own generated targets, so use `make clean` to clear everything generated.
 
-The historical inputs are the source of truth for the build. Read `build/tycoon.s` if you want to see the expanded assembly, but editing generated files changes nothing on the next build. Any deliberate source change will fail the strict object-listing validation. Keep experiments on a separate branch, and revise the validation explicitly if you're producing a derivative version. The default target of this repository stays the surviving source version.
+I want the default build to keep reproducing the surviving source. Read `build/tycoon.s` to see the expanded assembly, but any edits there disappear on the next build. Deliberate changes to the historical source will fail the strict object-listing validation. Keep experiments on a separate branch and revise the validation explicitly for a derivative version, whilst keeping the default target tied to the preserved inputs.

@@ -1,12 +1,12 @@
 # Tycoon Tex C16 – Codebase Analysis
 
-## Purpose, Scope, and Evidence
+## What I'm Analysing and What I've Checked
 
-This document explains how the surviving Tycoon Tex implementation works, so it can be studied, modified and used as a specification for new versions on other platforms. It follows the scope of my Dorks Dilemma analysis, but works out Tycoon Tex's architecture and behavior from its own recovered modules, assembled bytes, graphics, running game and packaging.
+I'm working through the surviving Tycoon Tex implementation so I can understand it again, make changes and use it as a specification for versions on other platforms. I've followed the scope of my Dorks Dilemma analysis, using Tycoon Tex's own recovered modules, assembled bytes, graphics, running game and packaging to work out how this game fits together.
 
-It describes the **source revision preserved in this repository**, first published as `v1.0.0`. That revision is closely related to the running game I have, but differs from it in one initialized code byte. When I call something source behavior, it comes from instructions or data, and I don't treat comments alone as proof. Proposed architecture and improvements are labelled as proposals. The emulator checks so far show startup and gameplay entry, not a complete play-through.
+This analysis covers the **source revision preserved in this repository**, first published as `v1.0.0`. It's closely related to the running game I have, but differs in one initialised code byte. Where I describe source behaviour, I've taken it from instructions or data; comments alone aren't proof. I've marked proposed architecture and improvements as proposals. So far, the emulator checks cover startup and entry into gameplay. I haven't completed a play-through.
 
-Use it alongside the [generated code reference](docs/analysis/CODE_REFERENCE.md), the [machine-readable index](docs/analysis/codebase-index.json), the [asset data](docs/analysis/asset-data.json) and the [porting guide](docs/PORTING_GUIDE.md). The reference lists module locations, zero-page allocations, and symbols with their addresses and logical source-line numbers. It helps with navigation, and it doesn't claim that every label is a function.
+Use it alongside the [generated code reference](docs/analysis/CODE_REFERENCE.md), the [machine-readable index](docs/analysis/codebase-index.json), the [asset data](docs/analysis/asset-data.json) and the [porting guide](docs/PORTING_GUIDE.md). The reference lists module locations, zero-page allocations and symbols with their addresses and logical source-line numbers. I use it to find my way around; a label in that list isn't necessarily a function.
 
 The recovery story is in [Dorks Dilemma C16](https://github.com/anthonyjclarke/Dorks_Dilemma_C16). The [Tycoon Tex validation document](docs/SOURCE_AND_VALIDATION.md) records the restoration evidence without retelling it.
 
@@ -16,7 +16,7 @@ The recovery story is in [Dorks Dilemma C16](https://github.com/anthonyjclarke/D
 
 Tycoon Tex is a horizontally scrolling action game for the Commodore 16 and Plus/4. Tex patrols a pipeline, moves within the playfield, jumps gaps, and fires at hazards. Desert, ice, and pipe environments cycle as levels advance. Oil pressure declines over time and through damage; progress increases with movement and successful hits. Completing a level converts remaining pressure into points before the next level starts.
 
-The source credits the concept to Matthew Clarke, Anthony Clarke, and Ian Stewart, and the programming to Micro Projects for Gremlin Graphics Ltd., with 1985 notices. I remember playing Moon Patrol and can see the resemblance, but I don't recall exactly where the concept came from. The 1992 folder records a later export, not the development date. The [artifact catalogue](docs/ARTIFACTS.md) describes the packaging and press scans.
+The source credits the concept to Matthew Clarke, Anthony Clarke, and Ian Stewart, and the programming to Micro Projects for Gremlin Graphics Ltd., with 1985 notices. I remember playing Moon Patrol and can see the resemblance, but I don't recall exactly where the concept came from. The 1992 folder records a later export, not the development date. The [artefact catalogue](docs/ARTIFACTS.md) describes the packaging and press scans.
 
 | Property                   | Source-build baseline |
 | -------------------------- | --------------------- |
@@ -24,7 +24,7 @@ The source credits the concept to Matthew Clarke, Anthony Clarke, and Ian Stewar
 | Execution entry            | `$1800` / 6144        |
 | Complete PRG               | 12,290 bytes          |
 | Main code and data region  | 9,203 bytes           |
-| Initialized object bytes   | 9,179 bytes           |
+| Initialised object bytes   | 9,179 bytes           |
 | Reserved road buffer       | 24 bytes              |
 | Object-listing differences | 0                     |
 | Verified emulator model    | PAL C16, 16 KB RAM    |
@@ -34,7 +34,7 @@ The PRG has a two-byte load header and 12,288 payload bytes. Its first 2 KB are 
 
 ---
 
-## Repository and Source Organization
+## Repository and Source Organisation
 
 The build selects 56 files from the 2026 disk and verifies their bytes against the supplied extraction. The older export's `INDEX` maps Commodore names to shortened PC filenames for missing modules. The main program expands 59 modules, using 36 fresh modules and 23 older fallbacks. Terrain adds ten modules and the comparison-only actor set adds six: 75 active modules in total. The available source dictionary has 84 records, including unused source and hex listings.
 
@@ -81,7 +81,7 @@ The raw source uses MOS-style `.LIB` includes, wildcard prefixes, `.MAC` / `.MND
 
 ## Runtime Architecture and Game States
 
-This is a shared-memory assembly program with two interleaved execution contexts. The foreground handles menus, the slower part of gameplay, and blocking presentation sequences. Raster interrupts continue to update scrolling, input, actors, sound, and other effects. There is no single central entity manager or uniform update callback.
+The foreground code and raster interrupts share memory and interleave their work. The foreground handles menus, the slower part of gameplay and blocking presentation sequences, whilst raster interrupts keep scrolling, input, actors, sound and other effects moving. Work is spread across those routines, without a central entity manager or a common update callback.
 
 ```mermaid
 flowchart TD
@@ -106,7 +106,7 @@ flowchart TD
 
 ### Entry and Persistent Choices
 
-Entry disables interrupts, calls `CLVARS`, clears the display through KERNAL `$FFD2`, initializes the scrolling-message pointer, constructs road data, and repeatedly scrolls ground and hills into view. It then jumps to `GLOPPY`.
+Entry disables interrupts, calls `CLVARS`, clears the display through KERNAL `$FFD2`, initialises the scrolling-message pointer, constructs road data, and repeatedly scrolls ground and hills into view. It then jumps to `GLOPPY`.
 
 The seven configuration bytes at `$1826–$182C` are embedded in the program region, outside zero-page clearing:
 
@@ -120,11 +120,11 @@ The seven configuration bytes at `$1826–$182C` are embedded in the program reg
 | `ABLE`   | `$182B` | 0, easy                 |
 | `DEMO`   | `$182C` | 0, normal input         |
 
-`CLVARS` writes zero to `$0007–$00FF`, not to all allocated variables. It deliberately leaves `MESL`, `XHIL`, `HILCHR`, and `HILLX` at `$0002–$0006` intact. It also does not clear configuration bytes, high-score records, other writable embedded data, or hardware registers. A port should define reset policies explicitly rather than clearing an entire state structure indiscriminately.
+`CLVARS` writes zero to `$0007–$00FF`, not to all allocated variables. It deliberately leaves `MESL`, `XHIL`, `HILCHR`, and `HILLX` at `$0002–$0006` intact. It also does not clear configuration bytes, high-score records, other writable embedded data, or hardware registers. For a port, I'd specify which state each reset clears before replacing this with a whole-structure reset.
 
 ### Title and Menu
 
-`GLOPPY` sets `STOP` and `TITLE`, installs environment and title colors, positions Tex, initializes scrolling speeds, redraws the menu and banners, installs the IRQ, and checks the previous score. `TITLOP` delays, prints high scores, processes selection through `FUNKIT`, and waits for `EXIT`.
+`GLOPPY` sets `STOP` and `TITLE`, installs environment and title colours, positions Tex, initialises scrolling speeds, redraws the menu and banners, installs the IRQ, and checks the previous score. `TITLOP` delays, prints high scores, processes selection through `FUNKIT`, and waits for `EXIT`.
 
 `NUMSEL` selects difficulty, lives, sound, play, or demo. Lives cycle from 1 to 6. Difficulty cycles easy, hard, and impossible. Sound is a boolean. `COUNTL` increments once per foreground title iteration; its eight-bit wrap starts the automatic demo. This is a loop-count timeout, not a wall-clock duration.
 
@@ -163,15 +163,15 @@ The foreground loop waits while paused, checks game-over and escape flags, execu
 
 For ordinary screen positions, `address = $0C00 + row * 40 + column`. Attributes are at `address - $0400`. This relationship is repeated throughout the renderer rather than hidden behind an abstraction.
 
-`ML` points to Tex's top-left cell. The initial `$0EA9` is row 17, column 1. `MANON` writes a 3-column by 5-row character footprint using `YVAL`; `MANOFF` erases that footprint to spaces. A pointer increment changes the player by a character cell, and adding/subtracting 40 changes a row. These are not independent floating-point world coordinates.
+`ML` points to Tex's top-left cell. The initial `$0EA9` is row 17, column 1. `MANON` writes a 3-column by 5-row character footprint using `YVAL`; `MANOFF` erases that footprint to spaces. A pointer increment changes the player by a character cell, and adding/subtracting 40 changes a row. Position is tied directly to screen addresses; there are no independent floating-point world coordinates.
 
 The HUD occupies the first three character rows. Hills use `$0C78–$0D3F`, five rows. Ground uses `$0F70` and `$0F98`, rows 22 and 23. The scrolling message starts at `$0FC0`, row 24. The gameplay area lies between the hills and ground, while Tex's resting footprint reaches row 21.
 
-### Important State Groups
+### State Groups
 
 Input occupies `JLEFT` through `JFIRE`, with `JMOVE` beside them. `RND` is four bytes. `GNDX`, `HILLX`, and `MESSX` are fine-scroll phases. `WAKSPD`, `GNDSPD`, `HILSPD`, and `ANISPD` couple player position to apparent travel speed and animation.
 
-`TITLE`, `STOP`, `PAUSE`, and `STOPAN` gate different subsets of work; none alone means that the whole program is suspended. `DEAD` requests death handling, `DEATH` tracks that sequence, `FINITO` signals session end, and `BLOOUT` signals exhausted oil. `DONE` signals level completion. Treating these overlapping flags as a single enum without documenting their combinations will change behavior.
+`TITLE`, `STOP`, `PAUSE`, and `STOPAN` gate different subsets of work; none alone means that the whole program is suspended. `DEAD` requests death handling, `DEATH` tracks that sequence, `FINITO` signals session end, and `BLOOUT` signals exhausted oil. `DONE` signals level completion. I'd need to document the valid combinations before replacing these overlapping flags with a single enum, or the behaviour would change.
 
 Each hazard has position pointers and a mixture of active, print, erase, direction, and countdown flags. The full [zero-page table](docs/analysis/CODE_REFERENCE.md#zero-page-variables) gives exact addresses and sizes; the JSON index retains original comments for navigation.
 
@@ -181,7 +181,7 @@ Each hazard has position pointers and a mixture of active, print, erase, directi
 
 `SETIRQ` writes `SERV` to `$0314/$0315`, enables raster interrupts, writes the first compare value, and clears `INTYPE`. The dispatcher increments `INTYPE` before selecting a handler and wraps it through five states. Each handler ends through `IRQEND`, which schedules `RASVAL[INTYPE]` and restores registers from the KERNAL IRQ stack convention.
 
-The compare table is `$17,$41,$B0,$C0,$CC` – decimal 23, 65, 176, 192, and 204. Because the dispatcher increments first, the steady-state trigger/handler association is offset from a casual same-index reading:
+The compare table is `$17,$41,$B0,$C0,$CC`, or decimal 23, 65, 176, 192 and 204. Because the dispatcher increments first, the steady-state trigger/handler association is offset from a casual same-index reading:
 
 | Raster compare | Handler | Principal work                      |
 | -------------- | ------- | ----------------------------------- |
@@ -191,9 +191,9 @@ The compare table is `$17,$41,$B0,$C0,$CC` – decimal 23, 65, 176, 192, and 204
 | `$C0` / 192    | `RAST5` | Message window; sound and stars     |
 | `$CC` / 204    | `RAST1` | HUD setup; scrolling and rendering  |
 
-These are the programmed compare values, not a promise that every register store occurs on that exact scanline. Busy work and explicit delay loops occur inside handlers. Altering a handler can move subsequent writes across visible boundaries.
+These values set the raster compares. The handlers also do work and run explicit delay loops, so their register stores don't all land on the compare scanline. Changing a handler can move later writes across visible boundaries.
 
-`RAST1` advances ground, hills, and message scrolling. In gameplay it renders meters, explosion and hazards, advances the bullet, and checks pause/escape; in title mode it handles control selection and color effects. `RAST3` updates the RNG, player, death sequence, explosion lifetime, and IRQ-driven hazards. `RAST4` samples human or demo input. Thus a player update generally consumes a previously sampled input state; simultaneous work cannot be reordered freely.
+`RAST1` advances ground, hills, and message scrolling. In gameplay it renders meters, explosion and hazards, advances the bullet, and checks pause/escape; in title mode it handles control selection and colour effects. `RAST3` updates the RNG, player, death sequence, explosion lifetime, and IRQ-driven hazards. `RAST4` samples human or demo input. So a player update generally works from input sampled earlier, and work in different phases can't be reordered freely.
 
 ### Foreground Work Is Not a Fixed Frame Tick
 
@@ -201,7 +201,7 @@ The main loop uses `DELAY+2` with `BASDLY`. Ball and crash-object movement and o
 
 `DELAY+2` skips the routine's initial `LDX #$20` and accepts the caller's `X`. An initial `X = 0` wraps on decrement, producing a long 256-iteration outer delay. Replacing it with a naive zero-duration wait would break presentation and timing. Preserve the distinction between these entry points when refactoring.
 
-A portable fixed-step implementation should first measure both update rates in representative gameplay. A nominal 50 Hz video update is a reasonable initial design choice for a PAL-style port, but assigning every original foreground iteration to one video frame is not an established faithful conversion.
+Before writing a portable fixed-step loop, I'd measure both update rates during representative gameplay. I'd start a PAL-style port with a nominal 50 Hz video update, but I haven't established that one original foreground iteration corresponds to one video frame.
 
 ---
 
@@ -219,20 +219,20 @@ The game changes TED horizontal scrolling, width/mode bits, character base, and 
 | `$FF0E–$FF12`    | Sound frequency/control registers |
 | `$FF12` bit 2    | Character fetch RAM/ROM selection |
 | `$FF13`          | Character-base selection          |
-| `$FF15–$FF17`    | Window background/shared colors   |
-| `$FF19`          | Border color                      |
+| `$FF15–$FF17`    | Window background/shared colours  |
+| `$FF19`          | Border colour                     |
 
-The upper glyph bank really is 1 KB at `$3C00`, not an assumed 2 KB at `$3800`. VICE's [character-base calculation](https://github.com/VICE-Team/svn-mirror/blob/main/vice/src/plus4/ted.c#L493) distinguishes 128-character reverse mode from 256-character mode. The play/HUD phases use the former; terrain phases enable the latter and select `$1000`. This distinction matters when exporting character codes and interpreting bit 7.
+The upper glyph bank occupies 1 KB at `$3C00`. Assuming a 2 KB bank at `$3800` would give the wrong layout. VICE's [character-base calculation](https://github.com/VICE-Team/svn-mirror/blob/main/vice/src/plus4/ted.c#L493) distinguishes 128-character reverse mode from 256-character mode. The play/HUD phases use the former; terrain phases enable the latter and select `$1000`. This distinction matters when exporting character codes and interpreting bit 7.
 
-In multicolor glyphs, each byte supplies four two-bit pixel indices, displayed at double horizontal width. Attributes and shared window colors determine the actual palette. A one-bit font preview is useful for text; a two-bit preview is useful for actors and terrain. Neither alone reproduces the entire split-screen image.
+In multicolour glyphs, each byte supplies four two-bit pixel indices, displayed at double horizontal width. Attributes and shared window colours determine the actual palette. A one-bit font preview is useful for text; a two-bit preview is useful for actors and terrain. Neither alone reproduces the entire split-screen image.
 
-`SETUP` clears the graphics-ROM-select bit, but does not initialize every machine register or replace the entire reset environment. The launcher starts from a normal KERNAL/BASIC reset. A bare-metal port must establish its own complete hardware state; calling the original entry on an arbitrary machine state is not equivalent.
+`SETUP` clears the graphics-ROM-select bit, but does not initialise every machine register or replace the entire reset environment. The launcher starts from a normal KERNAL/BASIC reset. A bare-metal port must establish its own complete hardware state; calling the original entry on an arbitrary machine state is not equivalent.
 
 ---
 
 ## Scrolling Terrain and Procedural World Construction
 
-The game streams scenery procedurally. It does not use Dorks Dilemma's room grid, room decompression, jigsaw collection, or maze transitions.
+Tycoon Tex generates scenery as it scrolls. Dorks Dilemma's room grid, room decompression, jigsaw collection and maze transitions don't apply here.
 
 ### Hills
 
@@ -246,7 +246,7 @@ The first 200 terrain glyphs encode five hill/city motifs, each eight columns by
 
 `ROAD` chooses desert, ice, or pipe motifs through `AREA`. Motif tables are pairs of starting character ID and byte count. The ordinary motifs use consecutive character codes; break construction fills explicit sequences. `ONLYRD` suppresses new holes for title scenery and transitions. `RDTM`, `TPCNT`, `COUNTR`, and `CNTCMP` introduce spacing and patterned pipe variations alongside randomness.
 
-`SCRBUF` reserves 24 bytes inside the main program region. This is a small column queue, not a framebuffer. Increasing crater widths or buffering additional terrain requires reviewing all writers, consumers, counters, and this reservation.
+`SCRBUF` reserves 24 bytes inside the main program region for a small queue of columns. It can't hold a framebuffer. Before increasing crater widths or buffering more terrain, I'd check every writer, reader and counter against that reservation.
 
 ### Gaps and Impact Damage
 
@@ -260,7 +260,7 @@ The build places normal pipe characters at codes 200 onward, break characters pr
 
 `MVESPC` runs in `RAST3`. Pause returns early. `STOP` suppresses most input-driven movement but still permits jump updating. Horizontal motion is gated by `MOVET`, normally allowing a cell move when its countdown reaches zero and resetting it to 3.
 
-Left/right movement is disabled while `JUMPIN` is active. A horizontal move also sets `MVELR`, preventing a new jump during that update. The player pointer has fixed bounds around the resting row, with low-byte comparisons `$A9` and `$C3`. Native implementations should express bounds as coordinates and rules, while checking behavior against the original address arithmetic.
+Left/right movement is disabled while `JUMPIN` is active. A horizontal move also sets `MVELR`, preventing a new jump during that update. The player pointer has fixed bounds around the resting row, with low-byte comparisons `$A9` and `$C3`. In a native implementation, I'd express the bounds as coordinates and rules, then check the results against the original address arithmetic.
 
 ### Position Controls Travel Speed
 
@@ -277,19 +277,19 @@ At selected positions, `SETVAR` matches the low byte of `ML` against `COMPAR` an
 | 6       | 19            | 7      | 2     | 3                |
 | 7       | 22            | 7      | 3     | 1                |
 
-`BITMVE` additionally skips alternate hill updates at `WAKSPD = 1`. Intermediate positions retain the previous installed profile until a table match occurs. Ground/hill values are fine-scroll increments per relevant video update, not generic pixels per second. `WAKSPD` is the profile index; it also selects progress increments through `AMOUNT = 0,1,2,3,3,3,4,4`.
+`BITMVE` also skips alternate hill updates at `WAKSPD = 1`. Intermediate positions retain the previous installed profile until a table match occurs. Ground/hill values are fine-scroll increments per relevant video update, not generic pixels per second. `WAKSPD` is the profile index; it also selects progress increments through `AMOUNT = 0,1,2,3,3,3,4,4`.
 
 ### Animation Changes Glyphs
 
 The screen footprint uses codes 64–78. `ANIMAT` changes 48 bytes at `$3E48`, the six lower-body character cells, using four raw frames in `ANDATA`. `DECODE = 1,3,0,2` defines the frame lookup order; `TIME6 = 0,48,96,144` supplies frame offsets. The remaining body glyphs stay in place. Animation period zero is accompanied by `WAKSPD = 0`, which returns before frame advance.
 
-A sprite-sheet port should reconstruct Tex's full 3-by-5-cell image by combining the static upper nine cells with each six-cell lower-body frame. Exporting `ANDATA` alone produces only the animated part of the character.
+For a sprite sheet, I'd combine the static upper nine cells with each six-cell lower-body frame to reconstruct Tex's full 3-by-5-cell image. Exporting `ANDATA` alone would leave out the rest of him.
 
 ### Jump Path
 
-`JUMPER` rejects a jump if `DISJUM` or `JUMPIN` is set. It initializes `JUMPY = 10` and `JTEMP = 1`. `UPJUMP` subsequently resets the cadence to 2, decrements the counter, moves up one character row for values 9 through 5, then down one row for 4 through 0. On the following negative result it clears `JUMPIN`.
+`JUMPER` rejects a jump if `DISJUM` or `JUMPIN` is set. It initialises `JUMPY = 10` and `JTEMP = 1`. `UPJUMP` subsequently resets the cadence to 2, decrements the counter, moves up one character row for values 9 through 5, then down one row for 4 through 0. On the following negative result it clears `JUMPIN`.
 
-The trajectory is ten discrete row moves, with a later completion event, not a parabola calculated from acceleration. It rises five rows and returns five rows. A smoother modern arc is a design change; collision opportunities, shot height, and terrain clearance must be retested if it is introduced.
+The jump consists of ten discrete row moves, followed by a completion event. It rises five rows and returns five rows, without calculating a parabola from acceleration. I'd treat a smoother modern arc as a design change and retest collision opportunities, shot height and terrain clearance.
 
 ---
 
@@ -299,9 +299,9 @@ The screen is part of the game model. There is no separate authoritative collisi
 
 `MANON` examines each cell it is about to draw. Any existing character code at least 92 sets `DEAD`; the routine then writes Tex's character and attribute cells. `CHKLND` examines the cell 200 bytes below `ML`, corresponding to five rows beneath the top-left player cell. It treats part of the break-code interval as fatal, while exempting particular right-edge codes and the desert/ice range. A dangerous ground hit also sets `DISJUM`.
 
-`MANOFF` erases cells to spaces without restoring whatever was underneath. Hazard erase routines behave similarly. The observed order of erase, movement, draw, and collision reads therefore matters. Two implementations with identical object coordinates but different render order may not behave identically.
+`MANOFF` erases cells to spaces without restoring whatever was underneath. Hazard erase routines behave similarly. That makes the order of erase, movement, draw and collision reads important. Two implementations with identical object coordinates but different render order may not behave identically.
 
-The laser reads screen characters, uses zero as an off-screen sentinel, and dispatches hit handling by numeric ranges. The demo also reads terrain codes ahead of Tex to decide whether to jump. A native port needs semantic collision categories that preserve these relationships before it can safely replace tile IDs or drawing order.
+The laser reads screen characters, uses zero as an off-screen sentinel, and dispatches hit handling by numeric ranges. The demo also reads terrain codes ahead of Tex to decide whether to jump. For a native port, I'd define collision categories that preserve these relationships before replacing tile IDs or changing the drawing order.
 
 ---
 
@@ -321,7 +321,7 @@ The laser reads screen characters, uses zero as an off-screen sentinel, and disp
 
 There is one state slot for each hazard type, one falling jet bomb, one player bullet, and one explosion. A new version with multiple simultaneous instances needs collections and revised erase/collision/ownership rules rather than simply increasing a spawn counter.
 
-### Movement and Rendering Ownership
+### Where Hazards Move and Draw
 
 | Hazard         | Update context | Principal entry points |
 | -------------- | -------------- | ---------------------- |
@@ -336,15 +336,15 @@ There is one state slot for each hazard type, one falling jet bomb, one player b
 
 Arrow and jet spawning require random values to meet `BSKILL` and their respective countdowns to expire. The arrow moves left by a character cell, while the jet moves right at a slower countdown and selects a bomb-release position. The bomb moves down by 40 bytes until its descent count reaches its terminal value; it may then call `PUTBRK` if bit 4 permits ground damage.
 
-The bouncer moves diagonally left: adding 39 gives down-one-row/left-one-column motion, and subtracting 41 gives up-one-row/left-one-column motion. A vertical counter reverses its direction. The crash object initially moves left for a randomized distance, then changes to diagonal down-left motion and eventually attempts ground damage. `BULSHT` suppresses impact damage when a projectile has already destroyed a hazard.
+The bouncer moves diagonally left: adding 39 gives down-one-row/left-one-column motion, and subtracting 41 gives up-one-row/left-one-column motion. A vertical counter reverses its direction. The crash object initially moves left for a randomised distance, then changes to diagonal down-left motion and eventually attempts ground damage. `BULSHT` suppresses impact damage when a projectile has already destroyed a hazard.
 
-Rendering routines consume print/erase flags and both new and old position pointers. Arrow and jet use trailing space cells in their tile layouts to erase motion trails; ball and crash object retain explicit previous-position pointers. These differing approaches should not be collapsed into one generic implementation without checking footprints.
+Rendering routines consume print/erase flags and both new and old position pointers. Arrow and jet use trailing space cells in their tile layouts to erase motion trails; ball and crash object retain explicit previous-position pointers. I'd check those footprints before combining the different approaches into one generic implementation.
 
 ### Player Shot and Hit Dispatch
 
 `NEWFIR` rejects a new shot during an explosion. `MVESPC` separately prevents firing while `FIRE` is already set. The initial laser pointer is `ML + 82`, two rows and two columns from Tex's top-left cell. The laser erases its old cell, advances one character cell to the right, and inspects the new cell before drawing code 82.
 
-`PRNTBR` restores a vertical strip of zero sentinel cells at the right edge, starting at `$0E57`. This is collision infrastructure hidden by the display window, not cosmetic artwork. Removing it can make a bullet continue through memory instead of terminating at the playfield edge.
+`PRNTBR` restores a vertical strip of zero sentinel cells at the right edge, starting at `$0E57`. Those hidden cells stop the bullet at the playfield edge. Removing them can let it continue through memory, so they need to survive any visual cleanup.
 
 | Screen code tested | Hit branch / award              |
 | ------------------ | ------------------------------- |
@@ -358,7 +358,7 @@ Rendering routines consume print/erase flags and both new and old position point
 
 The bouncer's normal visible codes are 109–114. The broader branch also covers jet codes 99–108; it should not be read as a separate implemented jet-hit routine. Reachability depends on projectile and hazard rows. Codes in these intervals must be interpreted together with the actual footprints and update order.
 
-Successful hits add 3 progress units, start a hit sound, and usually create an explosion at the target. Explosion age selects expanding and then erasing rings through `EXSTAT` and `EXYTBL`. The documented design deliberately allows one bullet and one explosion at a time.
+Successful hits add 3 progress units, start a hit sound, and usually create an explosion at the target. Explosion age selects expanding and then erasing rings through `EXSTAT` and `EXYTBL`. The implementation allows one bullet and one explosion at a time.
 
 ---
 
@@ -366,17 +366,17 @@ Successful hits add 3 progress units, start a hit sound, and usually create an e
 
 ### Oil Pressure
 
-Pressure uses a coarse byte `PRESHI` and a fine byte `PRESLO`. The visible meter has 26 character positions, with a fractional character image chosen from `PRESCH`. `NEWLVL` initializes coarse 25 and fine 7. The foreground decrements `OTEM`; when it expires, `PRESDO(1)` runs and the countdown reloads from `OILTIT`. Impacts can call the same routine with a larger amount.
+Pressure uses a coarse byte `PRESHI` and a fine byte `PRESLO`. The visible meter has 26 character positions, with a fractional character image chosen from `PRESCH`. `NEWLVL` initialises coarse 25 and fine 7. The foreground decrements `OTEM`; when it expires, `PRESDO(1)` runs and the countdown reloads from `OILTIT`. Impacts can call the same routine with a larger amount.
 
 The routine is not equivalent to unrestricted subtraction from a single linear integer. If the fine subtraction goes negative, it decrements the coarse component once and sets the fine component to 7, discarding the amount of fractional overshoot. A controlled VICE probe confirmed that `(10,1) - 4` becomes `(9,7)`, not `(9,5)`. `BLOOUT` is set on coarse underflow, rather than simply when both visible components first become zero. See the [probe results](docs/verification/rule-probes.json).
 
-A port can preserve that quantization or correct it, but must choose explicitly. A mathematically cleaner resource meter changes the cost of impacts around coarse boundaries.
+I'd make an explicit choice about keeping or correcting that quantisation in a port. A linear resource meter would change the cost of impacts around coarse boundaries.
 
 ### Progress and Level Completion
 
 `COMPUP` accepts a small increment, updates the low three bits of `COMPLO`, and carries into `COMPHI` on bit 3. `LOOP` awards increments from `AMOUNT` periodically while walking; successful hits add 3. The movement interval counter reloads to 24.
 
-The routine tests the old `COMPHI` against 26 before applying a carry. The VICE probes confirmed that `(25,7) + 1` produces `(26,0)` while `DONE` remains zero; a following call sets `DONE`. This delayed completion signal is part of the surviving behavior.
+The routine tests the old `COMPHI` against 26 before applying a carry. The VICE probes confirmed that `(25,7) + 1` produces `(26,0)` while `DONE` remains zero; a following call sets `DONE`. This delayed completion signal is part of the surviving behaviour.
 
 `LVLOVR` waits for death processing to finish, clears hazards and motion, displays a completion message, and repeatedly trades pressure for one point until oil underflows. It then calls `NEWLVL`. The apparent wait on `DEAD` relies on interrupts continuing; a single-threaded port must convert it into a non-blocking transition state.
 
@@ -384,7 +384,7 @@ The routine tests the old `COMPHI` against 26 before applying a carry. The VICE 
 
 `LEVEL` is incremented in decimal mode, so ordinary levels are packed BCD, not a binary integer. `AREA` is a separate binary environment index cycling desert, ice, pipes. The first level starts at desert because `PLGAME` seeds `AREA` to `$FF` before the increment.
 
-The code does not establish a hard stop at level 99. BCD wrap and subsequent comparisons need testing before describing behavior beyond that range. A port that stores a normal integer must translate both display and bit-mask decisions deliberately.
+The code does not establish a hard stop at level 99. BCD wrap and subsequent comparisons need testing before describing behaviour beyond that range. A port that stores a normal integer must translate both display and bit-mask decisions deliberately.
 
 ### Difficulty Tables and Hazard Mix
 
@@ -409,7 +409,7 @@ The tables `LV4TO6` and `LV7TO9` enumerate pair and triple masks. Early levels u
 
 The current score is six ASCII digit bytes at `$0C56–$0C5B`, inside the screen. `SCORE` adds the accumulator at the least significant digit. `SCORE+2` skips `LDY #5`, allowing the caller to select a higher digit with `Y`. Carry is implemented by subtracting ten and walking left through the ASCII digits; it is not a packed-BCD score representation.
 
-This is another rendering/model dependency: changing or clearing those screen cells changes authoritative score state. A port should store a numeric score separately and render it, with tests for the original awards and overflow policy.
+The screen cells hold the actual score, so changing or clearing them changes the game state. In a port, I'd keep a numeric score separately and render it, with tests for the original awards and overflow policy.
 
 ### Confirmed Source/Running-Version Difference
 
@@ -417,9 +417,9 @@ The source's `LDA SCRPOS+2` reads the thousands digit at `$0C58`; the running ve
 
 I called the original scoring routine on its own with score `000999`, three lives and cached digit zero. The source build produced `001000` and **four lives**, while the unpacked running version produced `001000` and **three lives**. That confirms an observable effect of the one-byte difference recorded earlier. It doesn't verify every score threshold or overflow case.
 
-The cassette instructions in the scrapbook describe extra lives every 10,000 points, which fits the running-version operand. A derivative can follow either the source or the running version, but it should say which, and not treat the two as identical.
+The cassette instructions in the scrapbook describe extra lives every 10,000 points, which fits the running-version operand. For a derivative, I'd choose which version's extra-life rule to follow and record that choice.
 
-A digit-change test is not a general threshold accumulator. It grants at most one life per scoring call and caps lives at 9. Six-digit overflow and unusual large additions require separate tests before converting the score to a wider integer and claiming identical behavior.
+A digit-change test is not a general threshold accumulator. It grants at most one life per scoring call and caps lives at 9. Six-digit overflow and unusual large additions require separate tests before converting the score to a wider integer and claiming identical behaviour.
 
 ### High-Score Records
 
@@ -433,21 +433,21 @@ The final score is copied to the six-byte `SIKBUF`. `HIGH` compares it against t
 
 `UPDEAD` reacts to `DEAD` during the player raster phase. On first entry it saves the enabled-hazard mask, stops hazards and animation, saves `$A8` bytes of Tex graphics at `SAVECH`, patches the player print/erase lookup operands from `YVAL` to `FALLY`, and rotates the glyphs for the fallen pose. `SINK` gradually shifts graphic bytes and slows scrolling.
 
-When the death countdown ends, the original graphics and lookup operands are restored, the visible lives digit and `LIVES` decrease, and either `FINITO` is set or Tex is repositioned at the left with fresh ordinary ground. This is not a complete level restart: it restores selected state and continues the session.
+When the death countdown ends, the original graphics and lookup operands are restored, the visible lives digit and `LIVES` decrease, and either `FINITO` is set or Tex is repositioned at the left with fresh ordinary ground. The session continues with that selected state restored, rather than restarting the whole level.
 
 Oil exhaustion follows the separate `BUSTER` route, positioning Tex centrally, stopping motion, and printing a failure message from `ENDMES`. `OHNO` performs the ordinary end presentation through `BYE`, copies the score, and returns to the title. `EXAPED` resets the six score cells to zero before returning through the end route, so escape and demo do not contribute a normal final score.
 
-`DEMOON` is a small input generator, not a recorded play-through or a general AI. It initially moves Tex toward a middle position, chooses some horizontal motion and shots from random values, and inspects a terrain cell at offset `$CB` to request a jump near gap codes. It operates through the same input flags as human control.
+`DEMOON` generates a small set of input decisions. It doesn't replay a recorded game or provide a general AI. It initially moves Tex toward a middle position, chooses some horizontal motion and shots from random values, and inspects a terrain cell at offset `$CB` to request a jump near gap codes. It operates through the same input flags as human control.
 
 ---
 
 ## Input, Pause, and Sound
 
-### Input Normalization
+### Reading and Normalising Input
 
 Direction and fire flags are consumed through their sign bits, normally using `BIT` and a negative/non-negative branch. Keyboard scanning rotates the detected carry into bit 7; the lower bits may retain previous shift history. Portable code should model the meaningful boolean state while keeping input sampling order.
 
-`REDJOS` first checks demo mode, then `JOYSEL`. Keyboard mode calls `KEY`. Joystick mode tries two latch selections and patches `XTRCDE` between `LSR A` and `NOP` to account for different fire-bit placement. It does not implement the automatic keyboard fallback claimed by the introductory `KEY-SCAN` comment. This is an example where executable control flow is more reliable than a module comment.
+`REDJOS` first checks demo mode, then `JOYSEL`. Keyboard mode calls `KEY`. Joystick mode tries two latch selections and patches `XTRCDE` between `LSR A` and `NOP` to account for different fire-bit placement. It does not implement the automatic keyboard fallback claimed by the introductory `KEY-SCAN` comment. I've followed the active instructions here because they disagree with the module comment.
 
 | Action          | Source mapping     |
 | --------------- | ------------------ |
@@ -460,13 +460,13 @@ Direction and fire flags are consumed through their sign bits, normally using `B
 | Resume          | Commodore key      |
 | Escape          | Escape during play |
 
-`PAUSER` checks escape first and refuses pause handling while the player is dead. Pause and resume use different keys rather than one toggled action. The existing automated start test uses `JFIRE`; it does not verify host key mapping or physical joystick behavior.
+`PAUSER` checks escape first and refuses pause handling while the player is dead. Pause and resume use different keys rather than one toggled action. The existing automated start test uses `JFIRE`; it does not verify host key mapping or physical joystick behaviour.
 
 ### Audio
 
 `SOUND` updates under `RAST5` when `SOFLAG` is enabled. `FIRESO` starts a channel-1 sweep with a 20-update length counter. `HITSND` starts channel-2 noise, and `UPSHIT` decrements its frequency parameter by `ALEXPF = 14` until it shuts down. Level-completion bonus code also writes audio registers directly, outside these two event routines.
 
-The game therefore has a small effect system with shared registers and flags, not a music sequencer or sample library. A native version can send fire, hit and bonus events to an audio backend, but matching the original sound means preserving the parameter trajectories and update timing. I haven't listened to the original output in this work, so I can't vouch for how it sounds.
+The sound code handles a small set of effects through shared registers and flags. There's no music sequencer or sample library. In a native version, I could send fire, hit and bonus events to an audio backend, but matching the original would mean preserving how the parameters change and when they update. I haven't listened to the original output during this work, so I can't yet say how it sounds.
 
 ---
 
@@ -490,7 +490,7 @@ The modern builder uses Python, ca65, and ld65. PlatformIO's native platform sup
 
 | Mechanism                   | Why it matters for modification        |
 | --------------------------- | -------------------------------------- |
-| `XTRCDE` opcode patch       | Joystick fire-bit normalization        |
+| `XTRCDE` opcode patch       | Joystick fire-bit normalisation        |
 | `MANL+1/+2`, `MANO+1/+2`    | Switch player draw/erase lookup tables |
 | `SCORE+2` alternate entry   | Caller supplies digit index in `Y`     |
 | `DELAY+2` alternate entry   | Caller supplies delay count in `X`     |
@@ -499,7 +499,7 @@ The modern builder uses Python, ca65, and ld65. PlatformIO's native platform sup
 | `TITTOP` / `CHSY` adjacency | Implicit table terminator              |
 | Numeric tile intervals      | Rendering codes determine collision    |
 
-The program needs writable executable memory for the opcode/operand patches. Putting the entire code region in read-only flash is not a faithful relocation. A higher-level port should express those switches as explicit data or function parameters. A new assembly build should introduce named alternate-entry labels before changing the instruction layout around offset entry points.
+The opcode and operand patches need writable executable memory, so moving the whole code region into read-only flash would break them. In a higher-level port, I'd replace those switches with explicit data or function parameters. For a new assembly build, I'd add named alternate-entry labels before changing the layout around offset entry points.
 
 The IRQ return sequence assumes the KERNAL saved registers before dispatching through its vector. Reusing `SERV` as a raw hardware interrupt entry on another system would require a different prologue/epilogue. Shared foreground/IRQ scratch pointers and interrupt-enable assumptions also require review before adding reentrant calls or asynchronous workers.
 
@@ -507,7 +507,7 @@ The IRQ return sequence assumes the KERNAL saved registers before dispatching th
 
 ## Routine Contracts and Useful Inspection Points
 
-The source has no formal calling convention that preserves all registers. Most routines freely change `A`, `X`, `Y`, flags, and shared scratch variables. Treat live CPU state and execution context as part of a routine's contract; the following is a guide to primary inputs and effects rather than a complete register-clobber specification.
+The source has no formal calling convention that preserves all registers. Most routines freely change `A`, `X`, `Y`, flags, and shared scratch variables. I need to account for live CPU state and the context in which a routine runs. The table gives its main inputs and effects; it doesn't list every register it changes.
 
 | Entry     | Primary input / effect                     |
 | --------- | ------------------------------------------ |
@@ -548,7 +548,7 @@ The listing-derived main-region allocations below include both code and embedded
 | `WHOOPPEE-MESSAGE` | 292               |
 | `RASTER-ROUTINES`  | 262               |
 
-`VARS` is the largest raw text input among main modules at 6,243 bytes, but allocates zero-page state rather than adding a corresponding block of executable payload. `OBJ` is a large comparison listing, not a large gameplay module. These distinctions avoid misleading optimization targets.
+`VARS` is the largest raw text input among main modules at 6,243 bytes, but allocates zero-page state rather than adding a corresponding block of executable payload. `OBJ` is a large comparison listing, not a large gameplay module. I'd keep both in mind before choosing what to optimise.
 
 The machine-readable direct-transfer list identifies source module, logical line, operation, operand, and resolved destination where possible. It is not a complete call graph: ordinary fall-through, vector dispatch, modified operands, macro expansion, and all execution paths are outside that static list's coverage.
 
@@ -563,7 +563,7 @@ The machine-readable direct-transfer list identifies source module, logical line
 | Jump height/cadence          | `JUMPING-CODE`, `PRINT-MAN`            |
 | Terrain patterns/gap widths  | `ROAD/BUILDER`, `BREAK-IN-PIPE`        |
 | Difficulty and spawns        | `DIFFICULTY`, both hazard schedulers   |
-| Level colors                 | `SET-SHEET`, `RASTER-ROUTINES`         |
+| Level colours                | `SET-SHEET`, `RASTER-ROUTINES`         |
 | Environment-specific actors  | `CHAR-TABLES`, `ALIEN-CHRGET`          |
 | Score awards and extra lives | `FIRING/MEGACODE`, `SCORE-ROUTINES`    |
 | Pressure and progress        | Both gauge modules, `PLAY-GAME`        |
@@ -572,7 +572,7 @@ The machine-readable direct-transfer list identifies source module, logical line
 | Add multiple projectiles     | Firing, explosions, render/collision   |
 | New platform backend         | [Porting guide](docs/PORTING_GUIDE.md) |
 
-A useful reading order is entry and reset, title/session state, raster scheduling, scrolling and player movement, hazards and collision, then gauges/scoring and transitions. Use generated labels to inspect the same routines in VICE and compare memory changes with source expectations. Treat modifications as hypotheses with a concrete observable result, not merely edits that still assemble.
+I'd start with entry and reset, then follow title/session state, raster scheduling, scrolling and player movement, hazards and collision, and finally gauges/scoring and transitions. The generated labels let me inspect the same routines in VICE and compare memory changes with what I expect from the source. For each modification, I want a specific result I can observe; assembling successfully only tells me part of the story.
 
 The default builder validates against the historical object listing on purpose. It has no variant override directory, no relaxed-validation switch and no non-C16 target, so modified source is expected to fail the preservation checks. The [porting guide](docs/PORTING_GUIDE.md) sketches a separate variant workflow and test strategy, and none of those future targets exist yet.
 
@@ -586,7 +586,7 @@ There's still a lot I haven't done: full keyboard and joystick verification, lis
 
 Two things in the source look worth auditing, though I won't claim a fix I haven't verified. `UPLZSO` updates `SOU2HI` on a channel-1 sweep borrow, which sits oddly with the surrounding channel-1 logic. And the comments around randomness, input fallback and some update ownership disagree with the active instructions. For example, `SETUP` seeds `RND` from `RASCOM`, the raster-compare register, even though its comment mentions timers. `RANDOM` later reads timer registers and uses carry-sensitive arithmetic. A portable RNG has to say whether it reproduces that CPU and hardware dependency or substitutes a new deterministic generator.
 
-I understand the one-byte scoring revision well enough now to offer a deliberate choice between the source and running-version rules. The other oddities deserve the same treatment: keep the preservation baseline, write a focused test, record what it shows, and only then add an optional corrected or redesigned behavior in a derivative.
+I understand the one-byte scoring revision well enough now to offer a deliberate choice between the source and running-version rules. I'd approach the other oddities the same way: keep the preservation baseline, test the specific behaviour and record the result before adding an optional correction or redesign to a derivative.
 
 ---
 
@@ -607,7 +607,7 @@ python3 scripts/render_game_graphics.py
 
 The renderer reads the exported asset bytes, `docs/images/restored-gameplay.png` and the RGB palette saved in `docs/analysis/graphics/graphics-manifest.json`. It writes five PNG diagrams, one GIF and a manifest with the input hashes, palette provenance, image dimensions, output hashes and the illustrative GIF timing. You don't need an emulator or a new gameplay capture to regenerate the figures. To use a different TED palette, pass `--palette /path/to/vice/PLUS4/colodore_ted.vpl`, which must contain 128 RGB entries. The script checks its fixed screenshot crop against the dimensions of the verified capture.
 
-To refresh the isolated behavior probes, run the existing VICE verification first so the packed-reference memory capture is current:
+To refresh the isolated behaviour probes, run the existing VICE verification first so the packed-reference memory capture is current:
 
 ```sh
 python3 scripts/verify_vice.py

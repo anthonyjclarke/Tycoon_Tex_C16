@@ -1,12 +1,23 @@
 # Changelog
 
-All notable changes to the Tycoon Tex C16 preservation project. Dates are DD-MM-YYYY. This history was reconstructed from the git log and the project documentation after the first two commits.
+I keep the notable changes to the Tycoon Tex C16 preservation project here, with dates in DD-MM-YYYY format. I reconstructed the history from the git log and project documentation after the first two commits.
+
+---
+
+## Unreleased
+
+### Changed
+
+- Reworked the project guides, analysis and porting notes in my voice, keeping the technical facts, commands and verification limits. Regenerated the HTML handbook from the revised Markdown.
+- `scripts/analyze_codebase.py`: the Scope and Method intro of the generated `docs/analysis/CODE_REFERENCE.md` now reads in my voice.
+- Release badge and its README alt text updated to `v1.3.1`.
+- Straight apostrophes throughout the docs, and the 1.3.1 entries' continuation lines back to a two-space indent.
 
 ---
 
 ## [1.3.1] 22-11-2026
 
-Handbook generator update, shared with the other C16 restorations. The game build is unchanged.
+I updated the handbook generator alongside the other C16 restorations. The game build is unchanged.
 
 ### Added
 
@@ -22,7 +33,7 @@ Handbook generator update, shared with the other C16 restorations. The game buil
 
 ## [1.3.0] 23-10-2026
 
-Structure and documentation release that aligns this repository with my Dork's Dilemma, Xargon Wars and Xargon's Revenge restorations. The game build is unchanged (SHA-256 `09c9d0e3…5cffbcd`).
+I brought the repository structure and documentation into line with my Dork's Dilemma, Xargon Wars and Xargon's Revenge restorations in this release. The game build is unchanged (SHA-256 `09c9d0e3…5cffbcd`).
 
 ### Added
 
@@ -41,7 +52,7 @@ Structure and documentation release that aligns this repository with my Dork's D
 
 ## [1.2.0] 22-10-2026
 
-Documentation release, tagged `v1.2.0`. The game build and its output are unchanged.
+I tagged this documentation release as `v1.2.0`. The game build and its output are unchanged.
 
 ### Added
 
@@ -62,7 +73,7 @@ Documentation release, tagged `v1.2.0`. The game build and its output are unchan
 
 ## [1.1.0] 20-10-2026
 
-Documentation and analysis release (commit `8e44b59`). The game build and its output are unchanged. It is not tagged.
+I added the documentation and analysis in this release (commit `8e44b59`). The game build and its output are unchanged. I didn't tag it.
 
 ### Added
 
@@ -100,11 +111,11 @@ Initial preservation checkpoint (commit `974ff72`, tag `v1.0.0`): the surviving 
 - `scripts/verify_vice.py`, an automated VICE 3.10 check on a PAL C16 with 16 KB RAM. It confirms title rendering and entry into gameplay, and compares memory with the decompressed running game, finding 41 differences.
 - `test/test_restoration.py`: eight regression tests covering the PRG hash and header, every `OBJ` byte, source selection and fallbacks, asset provenance, unchanged input hashes, syntax conversion, and rejection of bad includes, malformed hex records and cyclic disk chains.
 - GitHub Actions workflow that runs the tests, builds both PlatformIO environments and checks their bytes against the direct build.
-- Documentation: `README.md`, `QUICKSTART.md`, `TESTING.md`, `RIGHTS.md`, `src/README.md`, and under `docs/` the Artifact Catalogue, Build and Run, History and Credits, Sharing on GitHub, Source and Validation and Source Inventory.
+- Documentation: `README.md`, `QUICKSTART.md`, `TESTING.md`, `RIGHTS.md`, `src/README.md`, and under `docs/` the Artefact Catalogue, Build and Run, History and Credits, Sharing on GitHub, Source and Validation and Source Inventory.
 - Verification evidence in `docs/verification/` and the restored title and gameplay screenshots in `docs/images/`.
-- Repository housekeeping: `.gitignore`, `.gitattributes` (text normalization off for both preserved input folders) and `.editorconfig`.
+- Repository housekeeping: `.gitignore`, `.gitattributes` (text normalisation off for both preserved input folders) and `.editorconfig`.
 
 ### Known limits
 
-- The running game differs from the source build in one initialized code byte: `$3262` is `$58` in the source and `$57` in the running version, in the scoring routine. The build keeps the source version.
+- The running game differs from the source build in one initialised code byte: `$3262` is `$58` in the source and `$57` in the running version, in the scoring routine. The build keeps the source version.
 - Not yet tested: host keyboard mapping, a physical joystick, sound, scoring over a full game, level transitions, a full play-through and real C16 hardware.

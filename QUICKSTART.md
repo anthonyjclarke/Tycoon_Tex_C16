@@ -2,7 +2,7 @@
 
 ## Build
 
-Install Python 3.9+, cc65, and VICE. From the project folder:
+For the build and emulator launch, install Python 3.9+, cc65 and VICE, then run these commands from the project folder:
 
 ```sh
 ./build.sh
@@ -22,13 +22,13 @@ pio run -e c16
 pio run -e c16 -t upload
 ```
 
-`pio run -e c16_debug` gives the same game bytes plus debug files. Outputs land in `build/platformio/<environment>/`.
+Use `pio run -e c16_debug` for the same game bytes with debug files. Both environments write their output to `build/platformio/<environment>/`.
 
 ---
 
 ## Controls and Checks
 
-Press `K` on the title screen for keyboard control. The source maps `Z`, `X`, `;`, `/` and Return to left, right, up, down and fire/select. I haven't checked the host-key mapping by hand yet.
+Press `K` on the title screen to select keyboard control. In the source, `Z`, `X`, `;`, `/` and Return mean left, right, up, down and fire/select. I still need to check the host-key mapping by hand.
 
 ```sh
 make test

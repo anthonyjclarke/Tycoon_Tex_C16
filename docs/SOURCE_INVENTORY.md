@@ -4,9 +4,9 @@
 
 `Original Source Recovered/2026/TycoonTex-C16.d64` is the main 2026 disk capture, with 56 sequential files in its live directory. Every disk file matches the extraction in `Original Source Recovered/2026/TycoonText-C16/`, including the hashes in its `manifest.json`.
 
-`Original Source Recovered/1992/` holds the older text exports, graphics binaries and development utilities. Its `INDEX` maps the original Commodore names to PC filenames. When the build reads those older text exports it normalizes uppercase and newlines in memory, so the saved bytes stay as they were.
+`Original Source Recovered/1992/` holds the older text exports, graphics binaries and development utilities. Its `INDEX` maps the original Commodore names to PC filenames. When the build reads those older text exports it normalises uppercase and newlines in memory, so the saved bytes stay as they were.
 
-The disk alone isn't a complete assembly set. The main program and several required routines are missing from its live directory, and the older collection fills the gaps. The selection is explicit and reproducible, not a guess from similar filenames.
+The disk alone doesn't contain everything needed to assemble the game. Its live directory is missing the main program and several required routines, so I use the older collection to fill those gaps. The build records each selection explicitly and can reproduce it, rather than relying on similar filenames.
 
 ---
 
@@ -67,12 +67,12 @@ Every filename in this table is in the 1992 folder. None of these modules is in 
 
 `Original Artifacts/tycoon_tex.prg` is the packed running version, which I supplied separately. It's used for the emulator comparison and for launching the original game, and it contributes no bytes to the source rebuild. The gameplay JPG reference isn't a build input either.
 
-`BACKUP-VARS` is an alternative variable arrangement, not the active `VARS` file. The build follows the main program's includes and never swaps in a backup version because of its name. The BASIC loaders, editor, assembler, DOS utility and other binaries in the older folder are kept, but the modern build doesn't use them.
+`BACKUP-VARS` is an alternative variable arrangement, not the active `VARS` file. I've kept the build following the main program's includes; a backup filename isn't a reason to substitute another version. The BASIC loaders, editor, assembler, DOS utility and other binaries in the older folder are kept, but the modern build doesn't use them.
 
 ---
 
 ## Generated Audit Trail
 
-Each build writes `recovery-manifest.json`, which records the disk image hash, the older index hash, and for every available module its source, byte count and hash, whether it is a fallback and what normalization was used. The `used_modules` field lists the active source dependencies, and the `assets` field separates graphics that go into the PRG from comparison-only outputs.
+Each build writes `recovery-manifest.json`, which records the disk image hash, the older index hash, and for every available module its source, byte count and hash, whether it is a fallback and what normalisation was used. The `used_modules` field lists the active source dependencies, and the `assets` field separates graphics that go into the PRG from comparison-only outputs.
 
-The [included manifest](verification/source-manifest.json) is the one for the verified checkpoint. [Source and Validation](SOURCE_AND_VALIDATION.md) explains the byte comparisons, the graphics revision choices and the difference from the running game.
+I've kept the manifest for the verified checkpoint [here](verification/source-manifest.json). [Source and Validation](SOURCE_AND_VALIDATION.md) explains the byte comparisons, the graphics revision choices and the difference from the running game.
